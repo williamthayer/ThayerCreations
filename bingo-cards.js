@@ -78,6 +78,17 @@
     if (cards.some((card) => card.id === saved.cardId && card.published)) game = saved;
   }
 
+  function completesLine(index) {
+    const row = Math.floor(index / 5);
+    const column = index % 5;
+    const positions = [0, 1, 2, 3, 4];
+    const isMarked = (position) => position === 12 || game.marked[position > 12 ? position - 1 : position];
+    return positions.every((position) => isMarked(row * 5 + position)) ||
+      positions.every((position) => isMarked(position * 5 + column)) ||
+      (row === column && positions.every((position) => isMarked(position * 6))) ||
+      (row + column === 4 && positions.every((position) => isMarked((position + 1) * 4)));
+  }
+
   function renderGame() {
     const card = game && cards.find((item) => item.id === game.cardId && item.published);
     gamePanel.hidden = !card;
@@ -103,13 +114,14 @@
         game.marked[currentIndex] = !game.marked[currentIndex];
         button.setAttribute('aria-pressed', String(game.marked[currentIndex]));
         saveGame();
+        if (game.marked[currentIndex] && completesLine(index)) window.alert('Bingo!');
       });
       board.append(button);
     }
   }
 
   function startGame(card) {
-    if (game && !window.confirm('Start a new card? Your current marks will be replaced.')) return;
+    if (game && game.marked.some(Boolean) && !window.confirm('Start a new card? Your current marks will be replaced.')) return;
     const shuffled = card.squares.slice();
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
       const other = Math.floor(Math.random() * (index + 1));

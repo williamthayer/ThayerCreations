@@ -55,7 +55,7 @@ Double-click the site logo to open **Trace Runner**, a small circuit puzzle. Rot
 
 ## Bingo Cards
 
-Open **Bingo Cards** from Trace Runner to choose a card. Each new game randomly selects and arranges 24 squares around a free center; tap squares to mark them. The current game and marks are saved in the browser's local storage on that device, not synced between devices. Clearing site data or using private browsing may remove them.
+Open **Bingo Cards** from Trace Runner to choose a card. Each new game randomly selects and arranges 24 squares around a free center; tap squares to mark them. Completing a row, column, or diagonal triggers a Bingo alert, and you can keep playing afterward. Starting a new card asks for confirmation only if squares are marked. The current game and marks are saved in the browser's local storage on that device, not synced between devices. Clearing site data or using private browsing may remove them.
 
 Run `supabase-setup.sql` on the site's Supabase project to create the bingo table and access policies. Project admins can sign in to create, edit, publish, and delete cards. Enter one square per line; there is no fixed limit on the number of squares. Cards with fewer than 24 squares can be saved as private drafts, and complete cards can also be saved as drafts before publishing.
 
