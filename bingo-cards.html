@@ -63,6 +63,22 @@
       .panel { padding: 16px; }
       .square { min-height: 76px; padding: 4px; font-size: 10px; }
     }
+    @media print {
+      * { background: white !important; color: black !important; }
+      body, main, .panel { margin: 0; padding: 0; border: none; }
+      .site-header, .site-footer, .card-list, section:not(#game-panel) { display: none !important; }
+      #game-panel { margin: 0; padding: 0; border: none; }
+      .heading, .help { display: none; }
+      h2 { margin: 0 0 12px 0; font-size: 20px; }
+      .board { margin: 0; border-color: black; }
+      .square { min-height: 100px; padding: 10px; border-color: black; font: 11px var(--sans); background: white; color: black; }
+      .square:hover { background: white !important; }
+      .square[aria-pressed="true"] { background: #333 !important; color: white !important; }
+      .square.free { background: white; color: black; border: 2px solid black; }
+      button { display: none; }
+      #print-button { display: none; }
+      @page { margin: 0.5in; }
+    }
   </style>
 </head>
 <body>
@@ -102,7 +118,10 @@
     <section class="panel" id="game-panel" aria-labelledby="game-title" hidden>
       <div class="heading">
         <div><p class="kicker">Your current game</p><h2 id="game-title"></h2></div>
-        <button class="secondary" id="new-game" type="button">New random card</button>
+        <div>
+          <button class="secondary" id="print-button" type="button">Print card</button>
+          <button class="secondary" id="new-game" type="button">New random card</button>
+        </div>
       </div>
       <p class="help">Tap a square to mark or unmark it. The center is free.</p>
       <div class="board" id="board" aria-label="Bingo board"></div>

@@ -291,6 +291,9 @@
 
   squaresInput.addEventListener('input', updateCount);
   $('#cancel-edit').addEventListener('click', resetForm);
+  $('#print-button').addEventListener('click', () => {
+    window.print();
+  });
   $('#new-game').addEventListener('click', () => {
     const card = game && cards.find((item) => item.id === game.cardId && item.published);
     if (card) startGame(card);
