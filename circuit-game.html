@@ -45,6 +45,7 @@
     .brand-name:hover { color: var(--green); }
     .home-link { color: var(--muted); font: 10px var(--mono); letter-spacing: .04em; text-decoration: none; text-transform: uppercase; }
     .home-link:hover { color: var(--green); }
+    .header-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px 20px; }
     main { width: min(100% - 40px, 1020px); margin: 0 auto; padding: 54px 0 70px; }
     .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .7fr); align-items: center; gap: clamp(32px, 7vw, 88px); }
     .game-copy { align-self: center; }
@@ -127,7 +128,10 @@
       </button>
       <a class="brand-name" href="./index.html">Thayer Creations</a>
     </div>
-    <a class="home-link" href="./">Back to projects</a>
+    <nav class="header-links" aria-label="Game navigation">
+      <a class="home-link" href="./bingo-cards.html">Bingo Cards</a>
+      <a class="home-link" href="./">Back to projects</a>
+    </nav>
   </header>
 
   <main>

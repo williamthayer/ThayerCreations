@@ -29,6 +29,30 @@ create table if not exists public.site_links (
   created_at timestamptz not null default now()
 );
 
+create or replace function public.valid_bingo_squares(squares text[])
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select squares is not null
+    and not exists (
+      select 1 from unnest(squares) as square
+      where square is null or btrim(square) = ''
+    );
+$$;
+
+create table if not exists public.bingo_cards (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (btrim(name) <> ''),
+  squares text[] not null default '{}',
+  published boolean not null default false,
+  created_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now(),
+  constraint bingo_squares_valid check (public.valid_bingo_squares(squares)),
+  constraint bingo_published_full check (not published or cardinality(squares) >= 24)
+);
+
 alter table public.projects drop column if exists category;
 alter table public.projects add column if not exists gallery_videos jsonb not null default '[]'::jsonb;
 alter table public.projects add column if not exists project_date date;
@@ -41,6 +65,7 @@ alter table public.projects alter column project_date set not null;
 alter table public.projects enable row level security;
 alter table public.site_links enable row level security;
 alter table public.project_admins enable row level security;
+alter table public.bingo_cards enable row level security;
 
 create or replace function public.is_project_admin()
 returns boolean
@@ -62,6 +87,8 @@ grant select on public.projects to anon, authenticated;
 grant insert, update, delete on public.projects to authenticated;
 grant select on public.site_links to anon, authenticated;
 grant insert, update, delete on public.site_links to authenticated;
+grant select on public.bingo_cards to anon, authenticated;
+grant insert, update, delete on public.bingo_cards to authenticated;
 
 drop policy if exists "Anyone can view published projects" on public.projects;
 create policy "Anyone can view published projects"
@@ -116,6 +143,31 @@ create policy "Project admins can update site links"
 drop policy if exists "Project admins can delete site links" on public.site_links;
 create policy "Project admins can delete site links"
   on public.site_links for delete
+  to authenticated
+  using ((select public.is_project_admin()));
+
+drop policy if exists "Anyone can view published bingo cards" on public.bingo_cards;
+create policy "Anyone can view published bingo cards"
+  on public.bingo_cards for select
+  to anon, authenticated
+  using (published or (select public.is_project_admin()));
+
+drop policy if exists "Project admins can add bingo cards" on public.bingo_cards;
+create policy "Project admins can add bingo cards"
+  on public.bingo_cards for insert
+  to authenticated
+  with check ((select public.is_project_admin()) and created_by = (select auth.uid()));
+
+drop policy if exists "Project admins can update bingo cards" on public.bingo_cards;
+create policy "Project admins can update bingo cards"
+  on public.bingo_cards for update
+  to authenticated
+  using ((select public.is_project_admin()))
+  with check ((select public.is_project_admin()));
+
+drop policy if exists "Project admins can delete bingo cards" on public.bingo_cards;
+create policy "Project admins can delete bingo cards"
+  on public.bingo_cards for delete
   to authenticated
   using ((select public.is_project_admin()));
 

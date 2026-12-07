@@ -53,6 +53,12 @@ Both people must keep the page open while chatting or transferring files. When c
 
 Double-click the site logo to open **Trace Runner**, a small circuit puzzle. Rotate each trace clockwise to connect the battery to the LED; use **Reshuffle** to start a new arrangement. Completing the circuit unlocks **Super Ball Adventure**, which embeds the Scratch game player.
 
+## Bingo Cards
+
+Open **Bingo Cards** from Trace Runner to choose a card. Each new game randomly selects and arranges 24 squares around a free center; tap squares to mark them. The current game and marks are saved in the browser's local storage on that device, not synced between devices. Clearing site data or using private browsing may remove them.
+
+Run `supabase-setup.sql` on the site's Supabase project to create the bingo table and access policies. Project admins can sign in to create, edit, publish, and delete cards. Enter one square per line; there is no fixed limit on the number of squares. Cards with fewer than 24 squares can be saved as private drafts, and complete cards can also be saved as drafts before publishing.
+
 ## Publish the site
 
 The `CNAME` file is set to `ThayerCreations.com`. Configure that domain's DNS for the GitHub Pages site and set the repository's Pages publishing source to the `ThayerCreations` folder (or deploy that folder's contents as the Pages root). Enable HTTPS in the repository's Pages settings after DNS verification.
