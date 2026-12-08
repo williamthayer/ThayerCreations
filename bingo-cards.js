@@ -71,6 +71,7 @@
     if (!saved || typeof saved.cardId !== 'string' || !Array.isArray(saved.squares) ||
         saved.squares.length !== 24 || !saved.squares.every((square) => typeof square === 'string' && square.trim()) ||
         (saved.center !== undefined && (typeof saved.center !== 'string' || !saved.center.trim())) ||
+        (saved.centerMarked !== undefined && typeof saved.centerMarked !== 'boolean') ||
         !Array.isArray(saved.marked) || saved.marked.length !== 24 ||
         !saved.marked.every((marked) => typeof marked === 'boolean')) {
       setStatus(storageStatus, 'The saved bingo game is invalid. Choose a card to start a new game.', true);
@@ -79,11 +80,17 @@
     if (cards.some((card) => card.id === saved.cardId && card.published)) game = saved;
   }
 
+  function isFreeCenter() {
+    return game.center === undefined || game.center.trim().toLowerCase() === 'free';
+  }
+
   function completesLine(index) {
     const row = Math.floor(index / 5);
     const column = index % 5;
     const positions = [0, 1, 2, 3, 4];
-    const isMarked = (position) => position === 12 || game.marked[position > 12 ? position - 1 : position];
+    const isMarked = (position) => position === 12
+      ? isFreeCenter() || game.centerMarked === true
+      : game.marked[position > 12 ? position - 1 : position];
     return positions.every((position) => isMarked(row * 5 + position)) ||
       positions.every((position) => isMarked(position * 5 + column)) ||
       (row === column && positions.every((position) => isMarked(position * 6))) ||
@@ -98,7 +105,8 @@
     $('#game-title').textContent = card.name;
     let squareIndex = 0;
     for (let index = 0; index < 25; index += 1) {
-      if (index === 12) {
+      const isCenter = index === 12;
+      if (isCenter && isFreeCenter()) {
         const free = document.createElement('span');
         free.className = 'square free';
         free.textContent = game.center === undefined ? 'FREE' : game.center;
@@ -106,17 +114,19 @@
         board.append(free);
         continue;
       }
-      const currentIndex = squareIndex++;
+      const currentIndex = isCenter ? -1 : squareIndex++;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'square';
-      button.textContent = game.squares[currentIndex];
-      button.setAttribute('aria-pressed', String(game.marked[currentIndex]));
+      button.textContent = isCenter ? game.center : game.squares[currentIndex];
+      button.setAttribute('aria-pressed', String(isCenter ? game.centerMarked === true : game.marked[currentIndex]));
       button.addEventListener('click', () => {
-        game.marked[currentIndex] = !game.marked[currentIndex];
-        button.setAttribute('aria-pressed', String(game.marked[currentIndex]));
+        const marked = isCenter ? !game.centerMarked : !game.marked[currentIndex];
+        if (isCenter) game.centerMarked = marked;
+        else game.marked[currentIndex] = marked;
+        button.setAttribute('aria-pressed', String(marked));
         saveGame();
-        if (game.marked[currentIndex] && completesLine(index)) window.alert('Bingo!');
+        if (marked && completesLine(index)) window.alert('Bingo!');
       });
       board.append(button);
     }
@@ -127,13 +137,14 @@
       setStatus(loadStatus, 'This card needs at least 25 squares before a new game can start. Ask an administrator to add another square.', true);
       return;
     }
-    if (game && game.marked.some(Boolean) && !window.confirm('Start a new card? Your current marks will be replaced.')) return;
+    if (game && (game.marked.some(Boolean) || (!isFreeCenter() && game.centerMarked)) &&
+        !window.confirm('Start a new card? Your current marks will be replaced.')) return;
     const shuffled = card.squares.slice(1);
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
       const other = Math.floor(Math.random() * (index + 1));
       [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
     }
-    game = { cardId: card.id, center: card.squares[0], squares: shuffled.slice(0, 24), marked: Array(24).fill(false) };
+    game = { cardId: card.id, center: card.squares[0], centerMarked: false, squares: shuffled.slice(0, 24), marked: Array(24).fill(false) };
     setStatus(loadStatus, '');
     saveGame();
     renderGame();
