@@ -50,8 +50,12 @@ create table if not exists public.bingo_cards (
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
   constraint bingo_squares_valid check (public.valid_bingo_squares(squares)),
-  constraint bingo_published_full check (not published or cardinality(squares) >= 24)
+  constraint bingo_published_full check (not published or cardinality(squares) >= 25)
 );
+
+alter table public.bingo_cards drop constraint if exists bingo_published_full;
+alter table public.bingo_cards add constraint bingo_published_full
+  check (not published or cardinality(squares) >= 25) not valid;
 
 alter table public.projects drop column if exists category;
 alter table public.projects add column if not exists gallery_videos jsonb not null default '[]'::jsonb;

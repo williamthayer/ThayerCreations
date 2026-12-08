@@ -37,7 +37,7 @@
 
   function updateCount() {
     const count = readSquares().length;
-    $('#square-count').textContent = `${count} ${count === 1 ? 'square' : 'squares'}. At least 24 are needed to publish.`;
+    $('#square-count').textContent = `${count} ${count === 1 ? 'square' : 'squares'}. At least 25 are needed to publish.`;
   }
 
   function resetForm() {
@@ -70,6 +70,7 @@
     }
     if (!saved || typeof saved.cardId !== 'string' || !Array.isArray(saved.squares) ||
         saved.squares.length !== 24 || !saved.squares.every((square) => typeof square === 'string' && square.trim()) ||
+        (saved.center !== undefined && (typeof saved.center !== 'string' || !saved.center.trim())) ||
         !Array.isArray(saved.marked) || saved.marked.length !== 24 ||
         !saved.marked.every((marked) => typeof marked === 'boolean')) {
       setStatus(storageStatus, 'The saved bingo game is invalid. Choose a card to start a new game.', true);
@@ -100,7 +101,8 @@
       if (index === 12) {
         const free = document.createElement('span');
         free.className = 'square free';
-        free.textContent = 'FREE';
+        free.textContent = game.center === undefined ? 'FREE' : game.center;
+        free.setAttribute('aria-label', `${free.textContent} (free space)`);
         board.append(free);
         continue;
       }
@@ -121,13 +123,18 @@
   }
 
   function startGame(card) {
+    if (card.squares.length < 25) {
+      setStatus(loadStatus, 'This card needs at least 25 squares before a new game can start. Ask an administrator to add another square.', true);
+      return;
+    }
     if (game && game.marked.some(Boolean) && !window.confirm('Start a new card? Your current marks will be replaced.')) return;
-    const shuffled = card.squares.slice();
+    const shuffled = card.squares.slice(1);
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
       const other = Math.floor(Math.random() * (index + 1));
       [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
     }
-    game = { cardId: card.id, squares: shuffled.slice(0, 24), marked: Array(24).fill(false) };
+    game = { cardId: card.id, center: card.squares[0], squares: shuffled.slice(0, 24), marked: Array(24).fill(false) };
+    setStatus(loadStatus, '');
     saveGame();
     renderGame();
     gamePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -150,7 +157,7 @@
       const title = document.createElement('h3');
       title.textContent = card.name;
       const info = document.createElement('p');
-      info.textContent = `${card.squares.length} squares${card.published ? '' : ' · Draft'}`;
+      info.textContent = `${card.squares.length} squares${card.published ? (card.squares.length < 25 ? ' · Needs 25 to play' : '') : ' · Draft'}`;
       const actions = document.createElement('div');
       actions.className = 'actions';
       if (card.published) actions.append(actionButton('Play', () => startGame(card), ''));
@@ -262,8 +269,8 @@
       setStatus(formStatus, 'Enter a card name.', true);
       return;
     }
-    if (published && squares.length < 24) {
-      setStatus(formStatus, 'A published card needs at least 24 squares. Save it as a draft for now.', true);
+    if (published && squares.length < 25) {
+      setStatus(formStatus, 'A published card needs at least 25 squares. Save it as a draft for now.', true);
       return;
     }
     const saveButtons = [$('#save-draft'), $('#publish')];
