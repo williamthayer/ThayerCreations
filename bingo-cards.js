@@ -17,6 +17,8 @@
   const cardList = $('#card-list');
   const gamePanel = $('#game-panel');
   const board = $('#board');
+  const newGameButton = $('#new-game');
+  const shuffleButton = $('#shuffle-game');
   let cards = [];
   let isAdmin = false;
   let adminUserId = null;
@@ -132,6 +134,13 @@
     }
   }
 
+  function shuffle(items) {
+    for (let index = items.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [items[index], items[other]] = [items[other], items[index]];
+    }
+  }
+
   function startGame(card) {
     if (card.squares.length < 25) {
       setStatus(loadStatus, 'This card needs at least 25 squares before a new game can start. Ask an administrator to add another square.', true);
@@ -140,10 +149,7 @@
     if (game && (game.marked.some(Boolean) || (!isFreeCenter() && game.centerMarked)) &&
         !window.confirm('Start a new card? Your current marks will be replaced.')) return;
     const shuffled = card.squares.slice(1);
-    for (let index = shuffled.length - 1; index > 0; index -= 1) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
-    }
+    shuffle(shuffled);
     game = { cardId: card.id, center: card.squares[0], centerMarked: false, squares: shuffled.slice(0, 24), marked: Array(24).fill(false) };
     setStatus(loadStatus, '');
     saveGame();
@@ -312,9 +318,68 @@
   $('#print-button').addEventListener('click', () => {
     window.print();
   });
-  $('#new-game').addEventListener('click', () => {
+  function startCurrentGame() {
     const card = game && cards.find((item) => item.id === game.cardId && item.published);
     if (card) startGame(card);
+  }
+
+  let holdTimer = null;
+  let holdTriggered = false;
+  let heldKey = null;
+  function beginHold() {
+    window.clearTimeout(holdTimer);
+    holdTriggered = false;
+    holdTimer = window.setTimeout(() => {
+      holdTriggered = true;
+      shuffleButton.hidden = false;
+    }, 1000);
+  }
+  function cancelHold() {
+    window.clearTimeout(holdTimer);
+    holdTimer = null;
+  }
+
+  newGameButton.addEventListener('pointerdown', (event) => {
+    if (event.isPrimary && event.button === 0) beginHold();
+  });
+  newGameButton.addEventListener('pointerup', cancelHold);
+  newGameButton.addEventListener('pointercancel', cancelHold);
+  newGameButton.addEventListener('pointerleave', cancelHold);
+  newGameButton.addEventListener('contextmenu', (event) => event.preventDefault());
+  newGameButton.addEventListener('keydown', (event) => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (event.repeat || heldKey) return;
+    heldKey = event.key;
+    beginHold();
+  });
+  newGameButton.addEventListener('keyup', (event) => {
+    if (event.key !== heldKey) return;
+    event.preventDefault();
+    heldKey = null;
+    cancelHold();
+    if (!holdTriggered) startCurrentGame();
+    holdTriggered = false;
+  });
+  newGameButton.addEventListener('blur', () => {
+    heldKey = null;
+    cancelHold();
+  });
+  newGameButton.addEventListener('click', () => {
+    if (holdTriggered) {
+      holdTriggered = false;
+      return;
+    }
+    startCurrentGame();
+  });
+  shuffleButton.addEventListener('click', () => {
+    if (!game) return;
+    const squares = game.squares.map((square, index) => ({ square, marked: game.marked[index] }));
+    shuffle(squares);
+    game.squares = squares.map((item) => item.square);
+    game.marked = squares.map((item) => item.marked);
+    saveGame();
+    renderGame();
   });
   adminButton.addEventListener('click', () => {
     if (isAdmin) {

@@ -57,6 +57,8 @@ Double-click the site logo to open **Trace Runner**, a small circuit puzzle. Rot
 
 Open **Bingo Cards** from Trace Runner to choose a card. Each new game places the first entry in the center and randomly selects and arranges 24 other squares around it; tap squares to mark them. A center labeled "Free" is automatically marked; other center entries start unmarked. Completing a row, column, or diagonal triggers a Bingo alert, and you can keep playing afterward. Starting a new card asks for confirmation only if squares are marked. The current game and marks are saved in the browser's local storage on that device, not synced between devices. Previously saved games without a center entry keep their original free center until a new game is started. Clearing site data or using private browsing may remove them.
 
+Hold **New random card** for one second to reveal **Shuffle**. It rearranges only the current squares, keeping their marks and the center in place. The Shuffle button is hidden again when the page is refreshed.
+
 Run `supabase-setup.sql` on the site's Supabase project to create the bingo table and access policies and update the publishing constraint. Project admins can sign in to create, edit, publish, and delete cards. Enter one square per line, starting with the center; use "Free" for a free center. There is no fixed limit on the number of squares. Cards with fewer than 25 squares can be saved as private drafts, and complete cards can also be saved as drafts before publishing. Previously published cards with fewer than 25 entries need another entry before starting a new game.
 
 ## Publish the site
